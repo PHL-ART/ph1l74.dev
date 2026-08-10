@@ -167,7 +167,22 @@ export const WavyBackground = ({
     });
     rendererRef.current = renderer;
     (renderer as any).outputColorSpace = (THREE as any).SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isLowCpu = navigator.hardwareConcurrency <= 8;
+    const isLowMemory = (navigator as any).deviceMemory !== undefined && (navigator as any).deviceMemory <= 4;
+
+    const canvas2d = document.createElement("canvas");
+    const gl = canvas2d.getContext("webgl") || canvas2d.getContext("experimental-webgl") as WebGLRenderingContext | null;
+    const glExt = gl?.getExtension("WEBGL_debug_renderer_info");
+    const gpuRenderer: string = glExt ? (gl!.getParameter(glExt.UNMASKED_RENDERER_WEBGL) as string) : "";
+    const lowEndGpuPattern = /intel\s+(uhd|hd|iris(\s+plus)?)|mx\d{2,3}|150mx|gtx\s?[0-9]{3}[^0-9]|radeon\s?(r[235]|hd\s?[0-6])|mali|adreno\s?[0-5]/i;
+    const isLowGpu = lowEndGpuPattern.test(gpuRenderer);
+
+    const isLowEnd = prefersReduced || isLowCpu || isLowMemory || isLowGpu;
+    const dpr = window.devicePixelRatio || 1;
+    const pixelRatio = isLowEnd ? Math.min(dpr, 0.6) : Math.min(dpr, 1.5);
+    renderer.setPixelRatio(pixelRatio);
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
@@ -194,12 +209,21 @@ export const WavyBackground = ({
     }
 
     const clockStart = new THREE.Clock();
+    const targetFps = isLowEnd ? 30 : 60;
+    const fpsInterval = 1000 / targetFps;
+    let lastFrameTime = 0;
 
-    const loop = () => {
-      const elapsed = clockStart.getElapsedTime();
-      material.uniforms.uTime.value = elapsed;
+    const loop = (now: number) => {
+      rafRef.current = requestAnimationFrame(loop);
 
-      const deg = (rotationRef.current % 360) + autoRotateRef.current * elapsed;
+      const elapsed = now - lastFrameTime;
+      if (elapsed < fpsInterval) return;
+      lastFrameTime = now - (elapsed % fpsInterval);
+
+      const t = clockStart.getElapsedTime();
+      material.uniforms.uTime.value = t;
+
+      const deg = (rotationRef.current % 360) + autoRotateRef.current * t;
       const rad = (deg * Math.PI) / 180;
       const c = Math.cos(rad);
       const s = Math.sin(rad);
@@ -213,10 +237,9 @@ export const WavyBackground = ({
       (material.uniforms.uPointer.value as THREE.Vector2).copy(cur);
 
       renderer.render(scene, camera);
-      rafRef.current = requestAnimationFrame(loop);
     };
 
-    rafRef.current = requestAnimationFrame(loop);
+    rafRef.current = requestAnimationFrame(loop as FrameRequestCallback);
 
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
