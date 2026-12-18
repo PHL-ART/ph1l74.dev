@@ -2,9 +2,6 @@
 
 const nextConfig = {
   reactStrictMode: true,
-  async rewrites() {
-    return [{ source: '/demo/contact-tracing', destination: '/demos/contact-tracing/index.html' }];
-  },
   serverExternalPackages: ['@prisma/client'],
   webpack: (config) => {
     config.watchOptions = {
