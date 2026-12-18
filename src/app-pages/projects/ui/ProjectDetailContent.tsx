@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { DemoViewer } from './DemoViewer';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ProjectGallery } from '@/features/project-gallery';
 import type { GalleryImage } from '@/features/project-gallery/ui/ImageLightbox';
@@ -37,6 +38,7 @@ export function ProjectDetailContent({
   url,
 }: ProjectDetailContentProps) {
   const reduced = useReducedMotion();
+  const demo = url?.match(/^(?:https:\/\/dev\.ph1l74\.com)?(\/demo\/[a-z0-9-]+\/?$)/)?.[1];
   const ghostChar = title?.[0]?.toUpperCase() ?? 'P';
 
   const titleModifier =
@@ -182,7 +184,7 @@ export function ProjectDetailContent({
             <div className="ds-project-sidebar-section">
               <div className="ds-project-body-label">Ссылки</div>
               <div className="ds-project-visit-links">
-                {url && (
+                {demo ? <DemoViewer src={demo} title={title} /> : url && (
                   <a
                     href={url}
                     target="_blank"
