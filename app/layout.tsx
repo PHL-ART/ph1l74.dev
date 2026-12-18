@@ -4,7 +4,6 @@ import { MainLayout } from "@/shared/ui/MainLayout";
 import { ErrorProvider } from "@/shared/lib/error-context";
 import { Analytics } from "@/shared/ui/Analytics";
 import localFont from 'next/font/local';
-import { Unbounded, JetBrains_Mono } from 'next/font/google';
 
 const widock = localFont({
   src: '../public/assets/fonts/widock-bold.otf',
@@ -13,17 +12,18 @@ const widock = localFont({
   display: 'swap',
 });
 
-const unbounded = Unbounded({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['300', '400', '500', '700', '900'],
+const unbounded = localFont({
+  src: './fonts/Unbounded.ttf',
+  weight: '200 900',
   variable: '--font-unbounded',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
+const jetbrainsMono = localFont({
+  src: [
+    { path: './fonts/JetBrainsMono.ttf', weight: '100 800', style: 'normal' },
+    { path: './fonts/JetBrainsMono-Italic.ttf', weight: '100 800', style: 'italic' },
+  ],
   variable: '--font-jetbrains-mono',
   display: 'swap',
 });
